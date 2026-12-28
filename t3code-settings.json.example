@@ -1,0 +1,7 @@
+{
+  "textGenerationModelSelection": {
+    "instanceId": "opencode",
+    "model": "__SMALL_MODEL__"
+  },
+  "keepAwakeWhileAgentsWork": false
+}

@@ -1,0 +1,21 @@
+services:
+  t3-opencode:
+    build:
+      context: .
+      args:
+        T3_VERSION: ${T3_VERSION:-0.1.18}
+        OPENCODE_VERSION: ${OPENCODE_VERSION:-2.6.7}
+        CA_CERT_FILE: ${CA_CERT_FILE:-}
+    image: ${T3_IMAGE:-t3-opencode}
+    container_name: ${T3_NAME:-t3-opencode}
+    env_file:
+      - "${T3_ENV:-${HOME}/.config/t3-opencode/t3.env}"
+    ports:
+      - "127.0.0.1:${T3_PORT:-3773}:3773"
+    volumes:
+      - "${T3_HOME:-${HOME}/.local/state/t3-opencode/home}:/home/t3"
+      - "${T3_CODE:-${HOME}/code}:${T3_CODE:-${HOME}/code}"
+      - "${T3_CONFIG:-${HOME}/.config/t3-opencode}/opencode.jsonc:/etc/t3code/opencode.jsonc:ro"
+      - "${T3_CONFIG:-${HOME}/.config/t3-opencode}/pin-inference.js:/etc/t3code/pin-inference.js:ro"
+      - "${T3_CONFIG:-${HOME}/.config/t3-opencode}/t3code-settings.json:/etc/t3code/t3code-settings.json:ro"
+      - "${T3_CONFIG:-${HOME}/.config/t3-opencode}/gitconfig:/etc/t3code/gitconfig:ro"

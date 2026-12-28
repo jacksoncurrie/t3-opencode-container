@@ -1,0 +1,9 @@
+*.env
+*.key
+id_*
+secrets/
+hosts.yml
+config.yml
+ca/*.crt
+ca/*.pem
+ca/*.key

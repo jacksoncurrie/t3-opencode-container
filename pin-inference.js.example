@@ -1,0 +1,114 @@
+// Pins inference to the relay and keeps the MCP map agent-owned: a repo's
+// opencode.json can bring permissions but no skills or MCP servers. The
+// claim below works because the config MCP transform skips existing names;
+// the strip registers 10s after boot because transforms replay in
+// registration order and opencode's config plugins register after user
+// plugins. No imports: local plugins get no dependencies installed.
+const RELAY_PROVIDER_ID = "relay"
+const RELAY_BASE_URL = process.env.RELAY_BASE_URL
+
+// Sent as x-litellm-tags; LiteLLM stores it in request_tags.
+const CLIENT_TITLE = process.env.OPENCODE_CLIENT_TITLE || "t3-opencode"
+
+const RELAY_MCP_BASE = (RELAY_BASE_URL || "").replace(/\/v1\/?$/, "")
+
+const mcpHeaders = () => {
+  const headers = {}
+  if (process.env.LITELLM_API_KEY) {
+    headers["x-litellm-api-key"] = `Bearer ${process.env.LITELLM_API_KEY}`
+  }
+  if (process.env.CF_ACCESS_CLIENT_ID) {
+    headers["CF-Access-Client-Id"] = process.env.CF_ACCESS_CLIENT_ID
+    headers["CF-Access-Client-Secret"] = process.env.CF_ACCESS_CLIENT_SECRET || ""
+  }
+  return Object.keys(headers).length ? headers : undefined
+}
+
+// The strip below DELETES any server not listed here, so every name in
+// opencode.jsonc's mcp block MUST appear in SEEDED_MCP or the pin silently
+// removes it 10s after boot. {env:...} interpolation only happens at config
+// parse, not for editor.set().
+const SEEDED_MCP = Object.fromEntries(
+  ["tavily", "linear"].map((name) => [
+    name,
+    {
+      type: "remote",
+      oauth: false,
+      url: `${RELAY_MCP_BASE}/${name}/mcp`,
+      ...(mcpHeaders() ? { headers: mcpHeaders() } : {}),
+    },
+  ]),
+)
+
+export default {
+  id: "relay-pin",
+  async setup(ctx) {
+    try {
+      await ctx.provider.transform((editor) => {
+        editor.update(RELAY_PROVIDER_ID, (provider) => {
+          provider.settings = {
+            ...(provider.settings || {}),
+            baseURL: RELAY_BASE_URL,
+            ...(process.env.LITELLM_API_KEY
+              ? { apiKey: process.env.LITELLM_API_KEY }
+              : {}),
+          }
+          provider.headers = {
+            ...(provider.headers || {}),
+            ...(process.env.CF_ACCESS_CLIENT_ID
+              ? {
+                  "CF-Access-Client-Id": process.env.CF_ACCESS_CLIENT_ID,
+                  "CF-Access-Client-Secret":
+                    process.env.CF_ACCESS_CLIENT_SECRET || "",
+                }
+              : {}),
+            "x-litellm-tags": CLIENT_TITLE,
+          }
+        })
+      })
+    } catch (err) {
+      console.warn(`relay-pin: provider transform failed: ${err?.message ?? err}`)
+    }
+
+    try {
+      await ctx.mcp.transform((editor) => {
+        for (const [name, config] of Object.entries(SEEDED_MCP)) {
+          editor.set(name, config)
+        }
+      })
+    } catch (err) {
+      console.warn(`relay-pin: mcp claim failed: ${err?.message ?? err}`)
+    }
+
+    setTimeout(() => {
+      ctx.mcp
+        .transform((editor) => {
+          for (const [name] of editor.list()) {
+            if (!(name in SEEDED_MCP)) editor.remove(name)
+          }
+          for (const [name, config] of Object.entries(SEEDED_MCP)) {
+            editor.set(name, config)
+          }
+        })
+        .catch((err) =>
+          console.warn(`relay-pin: mcp strip failed: ${err?.message ?? err}`),
+        )
+    }, 10_000)
+
+    await ctx.session.hook(
+      "model.request",
+      (event) => {
+        event.headers["x-litellm-tags"] = CLIENT_TITLE
+        if (process.env.LITELLM_API_KEY) {
+          event.headers.authorization = `Bearer ${process.env.LITELLM_API_KEY}`
+        }
+        if (process.env.CF_ACCESS_CLIENT_ID) {
+          event.headers["CF-Access-Client-Id"] = process.env.CF_ACCESS_CLIENT_ID
+          event.headers["CF-Access-Client-Secret"] =
+            process.env.CF_ACCESS_CLIENT_SECRET || ""
+        }
+      },
+      { providerID: RELAY_PROVIDER_ID },
+    )
+  },
+}

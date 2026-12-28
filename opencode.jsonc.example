@@ -1,0 +1,69 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "relay": {
+      "name": "Relay",
+      "env": ["LITELLM_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "{env:RELAY_BASE_URL}"
+      },
+      "headers": {
+        "CF-Access-Client-Id": "{env:CF_ACCESS_CLIENT_ID}",
+        "CF-Access-Client-Secret": "{env:CF_ACCESS_CLIENT_SECRET}",
+        "x-litellm-tags": "t3-opencode"
+      },
+      "models": {
+        "deepseek-ai/DeepSeek-V4.1-Flash-1214": { "limit": { "context": 1048576, "output": 32768 } },
+        "moonshotai/Kimi-K3.1-Pro": { "limit": { "context": 262144, "output": 32768 } },
+        "Qwen/Qwen4-35B-A3B": { "limit": { "context": 1048576, "output": 32768 } }
+      }
+    }
+  },
+  "policies": [
+    // Deny the free hosted provider; all inference goes through the relay.
+    { "effect": "deny", "action": "provider.use", "resource": "opencode" },
+    // pin-inference.js owns the MCP map; these are the allowed servers.
+    { "effect": "deny", "action": "mcp.use", "resource": "*" },
+    { "effect": "allow", "action": "mcp.use", "resource": "tavily" },
+    { "effect": "allow", "action": "mcp.use", "resource": "linear" }
+  ],
+  "model": "relay/{env:PRIMARY_MODEL_ID}",
+  "small_model": "relay/{env:SMALL_MODEL_ID}",
+  "permission": {
+    // The container is the sandbox: everything it can reach is mounted for it.
+    "bash": "allow",
+    "edit": "allow",
+    "webfetch": "allow",
+    "websearch": "deny"
+  },
+  "plugins": [
+    "./plugins/pin-inference.js"
+  ],
+  "mcp": {
+    // Hostnames here are placeholders; pin-inference.js re-derives every URL
+    // from RELAY_BASE_URL at boot (per-server mounts, never the aggregate /mcp).
+    "tavily": {
+      "type": "remote",
+      "url": "https://litellm.example.com/tavily/mcp",
+      "oauth": false,
+      "headers": {
+        "CF-Access-Client-Id": "{env:CF_ACCESS_CLIENT_ID}",
+        "CF-Access-Client-Secret": "{env:CF_ACCESS_CLIENT_SECRET}",
+        "x-litellm-api-key": "Bearer {env:LITELLM_API_KEY}"
+      },
+      "enabled": true
+    },
+    "linear": {
+      "type": "remote",
+      "url": "https://litellm.example.com/linear/mcp",
+      "oauth": false,
+      "headers": {
+        "CF-Access-Client-Id": "{env:CF_ACCESS_CLIENT_ID}",
+        "CF-Access-Client-Secret": "{env:CF_ACCESS_CLIENT_SECRET}",
+        "x-litellm-api-key": "Bearer {env:LITELLM_API_KEY}"
+      },
+      "enabled": true
+    }
+  }
+}
