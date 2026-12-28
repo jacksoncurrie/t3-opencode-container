@@ -8,6 +8,7 @@ services:
         CA_CERT_FILE: ${CA_CERT_FILE:-}
     image: ${T3_IMAGE:-t3-opencode}
     container_name: ${T3_NAME:-t3-opencode}
+    platform: ${T3_PLATFORM:-linux/arm64}
     env_file:
       - "${T3_ENV:-${HOME}/.config/t3-opencode/t3.env}"
     ports:
