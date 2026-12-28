@@ -110,14 +110,6 @@ the agents will fail the same way.
   replace. Plain `$C exec t3-opencode …` already runs as you.
 - **State grows:** `~/.local/share/opencode/{log,snapshot,repos,tool-output}` on
   the state volume; wipe the state dir if you want a clean slate.
-- **Podman** needs the uid pinned, because the container user is 1001:
-
-  ```bash
-  PODMAN_USERNS=keep-id:uid=1001,gid=1001 podman-compose --env-file ~/.config/t3-opencode/t3.env up -d
-  ```
-
-  Podman machine on macOS needs the same; everything else (the compose file,
-  `t3.env`, the mounts) is the same.
 
 ## Files
 
@@ -134,7 +126,15 @@ the agents will fail the same way.
 
 ## Podman
 
-See the note above for the `keep-id` uid/gid (the container user is 1001).
+Rootless Podman maps user ids differently from Docker, so run compose with
+`keep-id`. The container user is 1001 (not 1000), so pin the uid/gid:
+
+```bash
+PODMAN_USERNS=keep-id:uid=1001,gid=1001 podman-compose --env-file ~/.config/t3-opencode/t3.env up -d
+```
+
+Podman machine on macOS needs the same; everything else (the compose file,
+`t3.env`, the mounts) is the same.
 
 ## License
 
