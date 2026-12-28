@@ -35,7 +35,8 @@ same design, different harness.
    ```bash
    cp t3.env.example ~/.config/t3-opencode/t3.env && chmod 600 ~/.config/t3-opencode/t3.env
    cp gitconfig.example ~/.config/t3-opencode/gitconfig
-   cp opencode.jsonc.example t3code-settings.json.example ~/.config/t3-opencode/
+   cp opencode.jsonc.example ~/.config/t3-opencode/opencode.jsonc
+   cp t3code-settings.json.example ~/.config/t3-opencode/t3code-settings.json
    ```
 
 3. Edit them:
