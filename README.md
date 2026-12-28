@@ -99,6 +99,12 @@ the agents will fail the same way.
 - **No SSH.** Auth is HTTPS + token via `glab auth git-credential`, wired up in
   `gitconfig`. t3's clone UI produces SSH-form URLs; the entrypoint rewrites
   them to HTTPS for `GITLAB_HOST`.
+- **Apple Silicon:** build natively for `arm64`. opencode's postinstall runs the
+  downloaded binary to verify it, and that fails under amd64 emulation (the
+  build logs `image platform (linux/amd64) does not match the expected platform
+  (linux/arm64)`). If an amd64 `node:24-trixie-slim` is cached, `podman rmi
+  node:24-trixie-slim` and rebuild; coach podman with
+  `DOCKER_DEFAULT_PLATFORM=linux/arm64`.
 - **Internal CA:** drop the PEM in `ca/`, add `CA_CERT_FILE=your-ca.crt` to
   `t3.env`, and `up -d --build`. Add
   `NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/internal-ca.crt` if Node
