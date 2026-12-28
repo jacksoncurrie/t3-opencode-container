@@ -21,28 +21,17 @@
     }
   },
   "policies": [
-    // Deny the free hosted provider; all inference goes through the relay.
-    { "effect": "deny", "action": "provider.use", "resource": "opencode" },
-    // pin-inference.js owns the MCP map; these are the allowed servers.
-    { "effect": "deny", "action": "mcp.use", "resource": "*" },
-    { "effect": "allow", "action": "mcp.use", "resource": "tavily" },
-    { "effect": "allow", "action": "mcp.use", "resource": "linear" }
+    { "effect": "deny", "action": "provider.use", "resource": "opencode" }
   ],
   "model": "relay/{env:PRIMARY_MODEL_ID}",
   "small_model": "relay/{env:SMALL_MODEL_ID}",
   "permission": {
-    // The container is the sandbox: everything it can reach is mounted for it.
     "bash": "allow",
     "edit": "allow",
     "webfetch": "allow",
     "websearch": "deny"
   },
-  "plugins": [
-    "./plugins/pin-inference.js"
-  ],
   "mcp": {
-    // Hostnames here are placeholders; pin-inference.js re-derives every URL
-    // from RELAY_BASE_URL at boot (per-server mounts, never the aggregate /mcp).
     "tavily": {
       "type": "remote",
       "url": "https://litellm.example.com/tavily/mcp",

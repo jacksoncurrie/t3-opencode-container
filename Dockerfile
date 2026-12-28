@@ -14,10 +14,9 @@ RUN set -eux; \
       glab; \
     rm -rf /var/lib/apt/lists/*
 
-# Node 24 ships with npm 11, which blocks install scripts by default;
-# --allow-scripts enables the native builds t3 (node-pty) and opencode need.
-# Stay on npm 11: npm 12 replaced --allow-scripts with a root package.json
-# allowScripts policy that doesn't apply to global installs.
+# npm 11 blocks install scripts; --allow-scripts enables the native builds
+# t3 (node-pty) and opencode need. Don't move to npm 12: it dropped the flag
+# for a root package.json policy that doesn't apply to global installs.
 ARG T3_VERSION=0.1.18
 ARG OPENCODE_VERSION=2.6.7
 RUN set -eux; \

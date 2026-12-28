@@ -36,7 +36,6 @@ same design, different harness.
    cp t3.env.example ~/.config/t3-opencode/t3.env && chmod 600 ~/.config/t3-opencode/t3.env
    cp gitconfig.example ~/.config/t3-opencode/gitconfig
    cp opencode.jsonc.example t3code-settings.json.example ~/.config/t3-opencode/
-   cp pin-inference.js.example ~/.config/t3-opencode/pin-inference.js
    ```
 
 3. Edit them:
@@ -104,13 +103,11 @@ the agents will fail the same way.
   needs it.
 - **Config edits need a restart:** `~/.config/t3-opencode/*` is mounted `:ro`
   and copied into the container on boot, so `up -d` (or `restart`) picks up
-  changes — including `opencode.jsonc` and `pin-inference.js`.
+  changes.
+- **Per-repo config wins:** a copied-in repo's `opencode.json` can override
+  providers, MCP servers and permissions — repos are trusted, not sandboxed.
 - **Don't `exec -u root`** — root-owned files in `/home/t3` the server cannot
   replace. Plain `$C exec t3-opencode …` already runs as you.
-- **`pin-inference.js`** re-pins the relay baseURL/key per request, stamps
-  `x-litellm-tags: t3-opencode`, and owns the MCP map (tavily, linear) so a
-  copied-in repo's `opencode.json` cannot redirect inference. Re-test it when
-  opencode bumps a major.
 - **State grows:** `~/.local/share/opencode/{log,snapshot,repos,tool-output}` on
   the state volume; wipe the state dir if you want a clean slate.
 - **Podman** needs the uid pinned, because the container user is 1001:
@@ -127,11 +124,10 @@ the agents will fail the same way.
 | Path | What |
 |---|---|
 | `Dockerfile` | Node 24 + `t3` + `@opencode/cli` + `bun` + `glab`, optionally an internal CA |
-| `entrypoint.sh` | opencode config + plugin, t3 text-gen patch, git rewrites, exec t3 |
+| `entrypoint.sh` | opencode config, t3 text-gen patch, git rewrites, exec t3 |
 | `docker-compose.yml` | one service: mounts, port, env |
 | `t3.env.example` | env keys (secrets live in `~/.config/t3-opencode/`, never here) |
 | `opencode.jsonc.example` | opencode relay provider, policies, permissions, MCP |
-| `pin-inference.js.example` | opencode plugin: relay pin + agent-owned MCP map |
 | `t3code-settings.json.example` | t3 text-generation model selection template |
 | `gitconfig.example` | git identity + glab credential helper |
 | `ca/` | drop an internal CA PEM here |
