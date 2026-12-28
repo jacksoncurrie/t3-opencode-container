@@ -30,7 +30,7 @@ same design, different harness.
    mkdir -p ~/.config/t3-opencode && chmod 700 ~/.config/t3-opencode
    ```
 
-2. Copy the four example configs:
+2. Copy the example configs:
 
    ```bash
    cp t3.env.example ~/.config/t3-opencode/t3.env && chmod 600 ~/.config/t3-opencode/t3.env
