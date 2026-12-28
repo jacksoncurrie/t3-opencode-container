@@ -41,7 +41,8 @@ same design, different harness.
 
 3. Edit them:
 
-   - `t3.env`: `T3CODE_AUTH_TOKEN`, `RELAY_BASE_URL` (ends in `/v1`),
+   - `t3.env`: `T3CODE_AUTH_TOKEN` (generate: `openssl rand -hex 32`),
+     `RELAY_BASE_URL` (ends in `/v1`),
      `LITELLM_API_KEY`, `PRIMARY_MODEL_ID`, `SMALL_MODEL_ID`, `GITLAB_HOST`,
      `T3_CODE` if your repos are not in `~/code` (absolute path, no `~`), and
      `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` if your relay is behind
